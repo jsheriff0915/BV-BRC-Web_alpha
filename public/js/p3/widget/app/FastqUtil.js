@@ -5,7 +5,7 @@ define([
   'dojo/_base/Deferred', 'dojo/aspect', 'dojo/_base/lang', 'dojo/domReady!', 'dijit/form/NumberTextBox',
   'dojo/query', 'dojo/dom', 'dijit/popup', 'dijit/Tooltip', 'dijit/Dialog', 'dijit/TooltipDialog',
   'dojo/NodeList-traverse', '../../WorkspaceManager', 'dojo/store/Memory', 'dojox/widget/Standby',
-  'dojox/xml/parser', 'dojo/request', '../../DataAPI'
+  'dojox/xml/parser', 'dojo/request', '../../DataAPI', 'dijit/form/CheckBox'
 ], function (
   declare, WidgetBase, Topic, on,
   domClass,
@@ -71,6 +71,8 @@ define([
       this.defaultAligner = 'bowtie2';
       this.defaultSpecies = 'Human - Hostile Standard';
       this.num_action = 0;
+      // checkbox job parameters (attach point name = job parameter name), sent as "yes"/"no"
+      this.checkboxParams = ['save_sra_reads', 'use_optimal_ordering'];
     },
 
     startup: function () {
@@ -406,6 +408,9 @@ define([
       this.toggleHostRemovalOptions();
       this.clearLibraries();
       this.libraryStore = new Memory({ data: [], idProperty: 'id' });
+      this.checkboxParams.forEach(lang.hitch(this, function (name) {
+        this[name].set('checked', false);
+      }));
     },
 
     // Remove every library from the store and the library table.
@@ -806,6 +811,10 @@ define([
         assembly_values.aligner = this.aligner.get('value') || this.defaultAligner;
         assembly_values.species_common_name = this.species_common_name.get('value') || this.defaultSpecies;
       }
+      // "Save Downloaded SRA Reads" and "Use Optimal Pipeline Ordering" checkboxes
+      this.checkboxParams.forEach(lang.hitch(this, function (name) {
+        assembly_values[name] = this[name].get('checked') ? 'yes' : 'no';
+      }));
 
       // empty paired, single, and sra libs
       this.paired_end_libs = [];
@@ -866,7 +875,19 @@ define([
       return job_data;
     },
 
+    // true for the values a checked checkbox parameter may have been saved as
+    isCheckedValue: function (value) {
+      if (value === true || value === 1) {
+        return true;
+      }
+      return ['yes', 'y', '1', 'true', 'on', 'checked'].indexOf(String(value || '').trim().toLowerCase()) > -1;
+    },
+
     addJobParams: function (job_data) {
+      // older jobs have no checkbox parameters; those stay unchecked
+      this.checkboxParams.forEach(lang.hitch(this, function (name) {
+        this[name].set('checked', this.isCheckedValue(job_data[name]));
+      }));
       if (this.numHostRemoval > 0) {
         if (job_data.aligner) {
           this.aligner.set('value', job_data.aligner);

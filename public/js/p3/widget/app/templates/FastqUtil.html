@@ -89,6 +89,11 @@
                   data-dojo-props="intermediateChanges:true, missingMessage:'You must provide an accession', trim:true, placeHolder:'SRR'">
                 </div>
               </div>
+              <div class="appRow">
+                <input type="checkbox" data-dojo-type="dijit/form/CheckBox" name="save_sra_reads"
+                  data-dojo-attach-point="save_sra_reads" value="yes" />
+                <label class="paramlabel" style="margin-left:4px;">Save Downloaded SRA Reads</label>
+              </div>
             </div>
           </td>
           <td style="width:50%; vertical-align:top">
@@ -124,13 +129,18 @@
               data-dojo-attach-point="action_select" required="false"
               data-dojo-props="labelType:'html',searchAttr:'label',intermediateChanges:true,trim:true,placeHolder:'Select Action'">
             </select>
-            <button data-dojo-type="dijit/form/Button" data-dojo-attach-event="click:onAddCondition" class="app-btn primaryButton addFieldButton" title="Add to pipeline">Add</button>
+            <i data-dojo-attach-event="click:onAddCondition" class="fa icon-plus-circle fa-lg"></i>
           </div>
           <div class="appRow">
             <table class="librarytable standardField" frame="box" data-dojo-attach-point="condTable">
               <tbody data-dojo-attach-point="condTableBody">
               </tbody>
             </table>
+          </div>
+          <div class="appRow">
+            <input type="checkbox" data-dojo-type="dijit/form/CheckBox" name="use_optimal_ordering"
+              data-dojo-attach-point="use_optimal_ordering" value="yes" />
+            <label class="paramlabel" style="margin-left:4px;">Use Optimal Pipeline Ordering</label>
           </div>
           <div class="appRow">
             <div class="appField standardField">
